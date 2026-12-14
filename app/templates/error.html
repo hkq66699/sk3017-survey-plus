@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · 轻问卷{% endblock %}
+{% block content %}
+<div class="card center-card">
+  <h1 class="big-code">{{ code }}</h1>
+  <p>{{ msg }}</p>
+  <a class="btn" href="{{ url_for('survey.dashboard') if g.user else url_for('auth.login') }}">返回主页</a>
+</div>
+{% endblock %}
