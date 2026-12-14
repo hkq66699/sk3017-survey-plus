@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}我的问卷 · 轻问卷{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>我的问卷</h2>
+  <div>
+    <a class="btn" href="{{ url_for('survey.new', template='signup') }}">📝 用「活动报名」模板</a>
+    <a class="btn" href="{{ url_for('survey.new', template='satisfaction') }}">😊 用「满意度调查」模板</a>
+    <a class="btn btn-primary" href="{{ url_for('survey.new') }}">＋ 新建问卷</a>
+  </div>
+</div>
+
+{% if rows %}
+<table class="table">
+  <thead><tr>
+    <th>标题</th><th>状态</th><th>回收数</th><th>截止时间</th><th>操作</th>
+  </tr></thead>
+  <tbody>
+  {% for s, cnt in rows %}
+    <tr>
+      <td class="td-title">{{ s.title }}</td>
+      <td>
+        {% if s.status == 'closed' %}<span class="tag tag-gray">已关闭</span>
+        {% elif s.is_expired %}<span class="tag tag-orange">已截止</span>
+        {% else %}<span class="tag tag-green">进行中</span>{% endif %}
+      </td>
+      <td>{{ cnt }}</td>
+      <td>{{ s.deadline.strftime('%Y-%m-%d %H:%M') if s.deadline else '不限' }}</td>
+      <td class="td-actions">
+        <button class="btn btn-sm" data-copy="{{ url_for('fill.fill', suuid=s.uuid, _external=True) }}">复制链接</button>
+        <a class="btn btn-sm" href="{{ url_for('stats.stats_page', survey_id=s.id) }}">统计</a>
+        {% if not s.is_expired %}
+        <a class="btn btn-sm" href="{{ url_for('survey.edit', survey_id=s.id) }}">编辑</a>
+        {% endif %}
+        <button class="btn btn-sm" data-toggle="{{ s.id }}">{{ '关闭' if s.status == 'open' else '重新开放' }}</button>
+        <button class="btn btn-sm btn-danger" data-delete="{{ s.id }}" data-title="{{ s.title }}">删除</button>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card empty">
+  <p>还没有问卷，点右上角「新建问卷」开始，或直接用模板一键生成。</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('click', async (e) => {
+  const copyBtn = e.target.closest('[data-copy]');
+  if (copyBtn) {
+    await navigator.clipboard.writeText(copyBtn.dataset.copy);
+    copyBtn.textContent = '已复制✓';
+    setTimeout(() => copyBtn.textContent = '复制链接', 1500);
+    return;
+  }
+  const toggleBtn = e.target.closest('[data-toggle]');
+  if (toggleBtn) {
+    const res = await fetch(`/survey/${toggleBtn.dataset.toggle}/toggle`, {method: 'POST'});
+    if (res.ok) location.reload(); else alert('操作失败，请重试');
+    return;
+  }
+  const delBtn = e.target.closest('[data-delete]');
+  if (delBtn) {
+    if (!confirm(`确定删除「${delBtn.dataset.title}」？所有提交数据将一并删除，不可恢复！`)) return;
+    const res = await fetch(`/survey/${delBtn.dataset.delete}/delete`, {method: 'POST'});
+    if (res.ok) location.reload(); else alert('删除失败，请重试');
+  }
+});
+</script>
+{% endblock %}

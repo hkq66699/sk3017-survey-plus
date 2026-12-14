@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑问卷' if mode == 'edit' else '新建问卷' }} · 轻问卷{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>{{ '编辑问卷' if mode == 'edit' else '新建问卷' }}</h2>
+  <a class="btn" href="{{ url_for('survey.dashboard') }}">← 返回列表</a>
+</div>
+
+{% if locked %}
+<div class="flash flash-warning">该问卷已有提交，为保证统计口径一致，题目结构已锁定，仅可修改标题、说明与截止时间。</div>
+{% endif %}
+
+<div class="card">
+  <label>问卷标题<input id="f-title" maxlength="200" placeholder="例如：校园活动满意度调查"></label>
+  <label>问卷说明<textarea id="f-desc" rows="2" placeholder="向填写者说明这份问卷的用途（可选）"></textarea></label>
+  <label>截止时间<input id="f-deadline" type="datetime-local"> <span class="muted">留空表示不限时</span></label>
+</div>
+
+<div id="questions"></div>
+
+{% if not locked %}
+<div class="add-bar">
+  <button class="btn" onclick="addQuestion('single')">＋ 单选题</button>
+  <button class="btn" onclick="addQuestion('multiple')">＋ 多选题</button>
+  <button class="btn" onclick="addQuestion('text')">＋ 填空题</button>
+</div>
+{% endif %}
+
+<div class="save-bar">
+  <span id="save-msg" class="muted"></span>
+  <button class="btn btn-primary" id="btn-save">保存问卷</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const INIT = {{ init_json | tojson }};
+const LOCKED = {{ (locked | default(false)) | tojson }};
+</script>
+<script src="{{ url_for('static', filename='builder.js') }}"></script>
+{% endblock %}
