@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 环境与密钥（绝不提交）
+.env
+
+# 本地开发数据库与实例目录
+instance/
+*.db
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
