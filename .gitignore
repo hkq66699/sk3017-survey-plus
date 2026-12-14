@@ -16,3 +16,6 @@ instance/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Word 报告源文件（PDF 入库，docx 本地留存）
+docs/*.docx
