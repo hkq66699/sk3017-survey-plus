@@ -40,6 +40,8 @@ copy .env.example .env      # Windows；Linux/macOS 用 cp
 ```
 
 > 本地暂时没装 MySQL？在 `.env` 中设置 `SK_DEV_SQLITE=1` 可先用 SQLite 跑通全部功能（表结构由 ORM 自动创建）。**验收/提交演示请使用 MySQL。**
+>
+> 已验证环境：MySQL 8.4.13（Windows）。MySQL 8.4 默认 caching_sha2_password 认证，依赖清单中的 `cryptography` 为 PyMySQL 必需，请勿移除。
 
 ### 3. 造测试数据
 

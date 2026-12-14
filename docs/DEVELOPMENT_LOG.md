@@ -39,10 +39,22 @@
 - [x] 关闭问卷后填写页显示"问卷已结束"
 - [x] 未登录访问统计接口 → 跳转登录
 
+#### 同日追加：MySQL 环境切换 + 远端推送（M4 前半）
+
+- **今日进展**：
+  - 本机安装 MySQL 8.4.13（官方 ZIP 版，用户目录 `C:\Users\huangkengqiao\mysql-setup`，仅监听 127.0.0.1）；`--initialize-insecure` 初始化后设置 root 密码，执行 `database/schema.sql` 建库建表（6 张表确认）。
+  - 项目 `.env` 写入 MySQL 连接串，seed 在 MySQL 上重跑（12 人填写数据一致）。
+  - `requirements.txt` 补充 `cryptography`：MySQL 8.4 默认 caching_sha2_password 认证，PyMySQL 在明文连接下需要它做 RSA 密钥交换（提前规避，未实际踩坑）。
+  - **MySQL 模式复跑冒烟测试：14/14 通过**，统计数字与 SQLite 模式完全一致。
+  - 创建 GitHub 公开仓库并推送全部提交历史（作者已修正为 GitHub 账号）：https://github.com/hkq66699/sk3017-survey-plus
+- **遇到问题**：无新增 bug（DEBUG_LOG 不追加）。
+- **产出**：MySQL 环境可用 + 远端仓库上线；`mysql-setup\启动MySQL.bat` 一键启动脚本。
+- **里程碑**：M4 完成过半（环境✅ 推送✅），剩余：演示录屏、报告 PDF。
+
 ## 待办（下一阶段）
 
-- [ ] 安装 MySQL，执行 schema.sql，切 DATABASE_URL 复跑全流程（M4）
+- [x] 安装 MySQL，执行 schema.sql，切 DATABASE_URL 复跑全流程（2026-12-14 完成）
+- [x] 仓库推送到 GitHub，公开可见（2026-12-14 完成）
 - [ ] 自己通读每个模块代码，能脱稿讲清防重复、聚合 SQL、事务回滚三处核心逻辑
 - [ ] 录制 3~5 分钟演示视频 / 补功能截图到 screenshots/
-- [ ] 按模板填写课程设计报告并导出 PDF
-- [ ] 仓库推送到 Gitee/GitHub，检查公开可见，链接写入报告
+- [ ] 按模板填写课程设计报告并导出 PDF（报告内附仓库链接）
