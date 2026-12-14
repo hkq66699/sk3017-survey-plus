@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}请勿重复提交 · 轻问卷{% endblock %}
+{% block content %}
+<div class="card center-card">
+  <div class="big-emoji">✋</div>
+  <h2>你已经填写过啦</h2>
+  <p class="muted">「{{ survey.title }}」每人限填一次，感谢你的参与！</p>
+</div>
+{% endblock %}

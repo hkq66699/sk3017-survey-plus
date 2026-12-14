@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}问卷已结束 · 轻问卷{% endblock %}
+{% block content %}
+<div class="card center-card">
+  <div class="big-emoji">⏰</div>
+  <h2>问卷已结束</h2>
+  <p class="muted">「{{ survey.title }}」已关闭或已过截止时间，无法继续填写。</p>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.title }} · 轻问卷{% endblock %}
+{% block content %}
+<div class="card fill-head">
+  <h2>{{ survey.title }}</h2>
+  {% if survey.description %}<p class="muted">{{ survey.description }}</p>
+  {% endif %}
+  {% if survey.deadline %}<p class="muted">截止时间：{{ survey.deadline.strftime('%Y-%m-%d %H:%M') }}</p>{% endif %}
+</div>
+
+{% if error %}<div class="flash flash-danger">{{ error }}</div>{% endif %}
+
+<form method="post" action="{{ url_for('fill.submit', suuid=survey.uuid) }}" id="fill-form">
+  <input type="hidden" name="submitter_key" id="submitter-key">
+  {% for q in survey.questions %}
+  <div class="card q-card">
+    <p class="q-title-text">
+      {{ loop.index }}. {{ q.title }}
+      {% if q.required %}<span class="required-star">*</span>{% endif %}
+      <span class="tag tag-blue">{{ {'single': '单选', 'multiple': '多选', 'text': '填空'}[q.qtype] }}</span>
+    </p>
+    {% if q.qtype == 'text' %}
+      <textarea name="q{{ q.id }}" rows="2" maxlength="2000" placeholder="请输入"></textarea>
+    {% else %}
+      {% for o in q.options %}
+      <label class="choice">
+        <input type="{{ 'radio' if q.qtype == 'single' else 'checkbox' }}"
+               name="q{{ q.id }}" value="{{ o.id }}">
+        <span>{{ o.content }}</span>
+      </label>
+      {% endfor %}
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary btn-block" type="submit">提交</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 浏览器匿名标识：首次访问生成 UUID 存入 localStorage，用于防重复提交
+(function () {
+  let key = localStorage.getItem('survey_submitter_key');
+  if (!key) {
+    key = (crypto.randomUUID) ? crypto.randomUUID()
+        : 'k-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    localStorage.setItem('survey_submitter_key', key);
+  }
+  document.getElementById('submitter-key').value = key;
+})();
+</script>
+{% endblock %}
