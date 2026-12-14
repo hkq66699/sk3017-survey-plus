@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}统计 · {{ survey.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>📊 {{ survey.title }}</h2>
+  <div>
+    <button class="btn" id="btn-refresh">刷新数据</button>
+    <a class="btn" href="{{ url_for('stats.export_csv', survey_id=survey.id) }}">导出 CSV</a>
+    <a class="btn" href="{{ url_for('survey.dashboard') }}">← 返回列表</a>
+  </div>
+</div>
+
+<div class="card kpi-card">
+  <div class="kpi"><span class="kpi-num" id="kpi-total">-</span><span class="kpi-label">累计回收（人）</span></div>
+  <div class="kpi"><span class="kpi-num">{{ survey.questions | length }}</span><span class="kpi-label">题目数</span></div>
+  <div class="kpi"><span class="kpi-num">{{ '进行中' if survey.accept_answer else '已结束' }}</span><span class="kpi-label">当前状态</span></div>
+</div>
+
+<div id="charts"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+<script>
+if (typeof echarts === 'undefined') {  // 本地文件缺失时回退 CDN
+  document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"><\/script>');
+}
+</script>
+<script>
+const DATA_URL = "{{ url_for('stats.stats_data', survey_id=survey.id) }}";
+let charts = [];
+
+async function loadStats() {
+  const res = await fetch(DATA_URL);
+  if (!res.ok) { alert('统计数据加载失败，请确认登录状态'); return; }
+  const data = await res.json();
+  document.getElementById('kpi-total').textContent = data.total;
+
+  charts.forEach(c => c.dispose());
+  charts = [];
+  const box = document.getElementById('charts');
+  box.innerHTML = '';
+
+  data.questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'card chart-card';
+    const h = document.createElement('h3');
+    h.textContent = `${i + 1}. ${q.title}`;
+    card.appendChild(h);
+    box.appendChild(card);  // 必须先挂载再 init，否则 ECharts 量到 0 尺寸（见 BUG-001）
+
+    if (q.qtype === 'text') {
+      const list = document.createElement('div');
+      list.className = 'text-answers';
+      if (q.texts.length === 0) {
+        const p = document.createElement('p'); p.className = 'muted'; p.textContent = '暂无填空回答';
+        list.appendChild(p);
+      }
+      q.texts.forEach(t => {
+        const p = document.createElement('p'); p.className = 'text-answer'; p.textContent = t;
+        list.appendChild(p);
+      });
+      card.appendChild(list);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'chart';
+      card.appendChild(div);
+      const chart = echarts.init(div);
+      const names = q.options.map(o => o.name);
+      const values = q.options.map(o => o.value);
+      if (q.qtype === 'single') {  // 单选题：饼图
+        chart.setOption({
+          tooltip: { trigger: 'item', formatter: '{b}: {c} 票 ({d}%)' },
+          legend: { bottom: 0 },
+          series: [{
+            type: 'pie', radius: ['35%', '65%'],
+            label: { formatter: '{b}\n{c} 票' },
+            data: q.options.map(o => ({ name: o.name, value: o.value })),
+          }],
+        });
+      } else {  // 多选题：横向条形图
+        chart.setOption({
+          tooltip: { trigger: 'axis' },
+          grid: { left: 10, right: 30, containLabel: true },
+          xAxis: { type: 'value', minInterval: 1 },
+          yAxis: { type: 'category', data: names },
+          series: [{ type: 'bar', data: values, barMaxWidth: 28,
+                     label: { show: true, position: 'right' },
+                     itemStyle: { color: '#5b6cff', borderRadius: [0, 6, 6, 0] } }],
+        });
+      }
+      charts.push(chart);
+    }
+  });
+}
+document.getElementById('btn-refresh').onclick = loadStats;
+window.addEventListener('resize', () => charts.forEach(c => c.resize()));
+loadStats();
+</script>
+{% endblock %}
